@@ -1,4 +1,5 @@
 export const defaultCategories = [
+    { id: 'cat-agendas-2027', name: 'Agendas 2027', slug: 'agendas-2027' },
     { id: 'cat-madre', name: 'Álbum de figuritas - Día de la Madre', slug: 'album-de-figuritas-dia-de-la-madre' },
     { id: 'cat-colorear', name: 'Cuadernos para colorear', slug: 'cuadernos-para-colorear' },
     { id: 'cat-marcadores-acrilicos', name: 'Marcadores acrílicos', slug: 'marcadores-acrilicos' },
