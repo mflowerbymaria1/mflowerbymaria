@@ -10,6 +10,12 @@ import "swiper/css/pagination";
 export default function Hero() {
   const slides = [
     {
+      image: "/images/banner_agendas_2027.jpg",
+      subtitle: "",
+      link: "/productos?categoria=agendas-2027",
+      buttonText: "VER AGENDAS 2027",
+    },
+    {
       image: "/images/banner_hero_collage.png",
       subtitle: "",
       link: "/productos",
@@ -104,13 +110,18 @@ export default function Hero() {
           padding: 0 20px;
         }
 
-        /* Slide 0 (Collage Papelería): botón ubicado abajo */
+        /* Slide 0 (Agendas 2027): botón ubicado abajo sin tapar el texto AGENDAS 2027 */
         .content-slide-0 {
+          top: 86%;
+        }
+
+        /* Slide 1 (Collage Papelería): botón ubicado abajo */
+        .content-slide-1 {
           top: 84%;
         }
 
-        /* Slide 1 (Cápsula Argentina): botón ubicado debajo de '20% Off transferencia' */
-        .content-slide-1 {
+        /* Slide 2 (Cápsula Argentina): botón ubicado debajo de '20% Off transferencia' */
+        .content-slide-2 {
           top: 43%;
         }
 
@@ -173,16 +184,21 @@ export default function Hero() {
           }
 
           .content-slide-0 {
-            top: 84%;
+            top: 86%;
           }
 
           .content-slide-1 {
+            top: 84%;
+          }
+
+          .content-slide-2 {
             top: 43%;
           }
 
           /* Botones para celulares: bien chicos, súper nítidos y sin sombras borrosas */
           .content-slide-0 .cta-button,
-          .content-slide-1 .cta-button {
+          .content-slide-1 .cta-button,
+          .content-slide-2 .cta-button {
             padding: 4px 12px !important;
             font-size: 0.62rem !important;
             letter-spacing: 0.5px !important;
