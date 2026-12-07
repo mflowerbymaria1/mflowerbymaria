@@ -11,7 +11,8 @@ import {
   AlertTriangle,
   MoreVertical,
   ExternalLink,
-  Tag
+  Tag,
+  Copy
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -143,6 +144,25 @@ export default function ProductosPage() {
     } else {
       setEditingProduct({ name: '', price: 0, wholesale_price: null, stock: 0, category: '', image_url: '', description: '' });
     }
+    setIsModalOpen(true);
+  };
+
+  const handleDuplicate = (product) => {
+    scrollPosRef.current = window.scrollY;
+    let cleanDesc = (product.description || '').replace(/\[WHOLESALE:\s*\d+(\.\d+)?\]/g, '').trim();
+    let wp = product.wholesale_price;
+    if (!wp && product.description) {
+      const match = product.description.match(/\[WHOLESALE:\s*(\d+(\.\d+)?)\]/);
+      if (match) wp = parseFloat(match[1]);
+    }
+    const { id, created_at, updated_at, ...rest } = product;
+    setEditingProduct({
+      ...rest,
+      name: `${product.name} (Copia)`,
+      description: cleanDesc,
+      wholesale_price: wp || null,
+      gallery: Array.isArray(product.gallery) ? [...product.gallery] : []
+    });
     setIsModalOpen(true);
   };
 
@@ -322,6 +342,7 @@ export default function ProductosPage() {
                       {/* Acciones */}
                       <div className="action-row">
                           <button onClick={() => handleOpenEdit(product)} className="secondary-btn-sm"><Edit2 size={14} /> Editar</button>
+                          <button onClick={() => handleDuplicate(product)} className="secondary-btn-sm" title="Duplicar producto para crear uno parecido"><Copy size={14} /> Duplicar</button>
                           <button onClick={() => window.open(`/productos/${product.id}`, '_blank')} className="secondary-btn-sm"><ExternalLink size={14} /> Ver</button>
                       </div>
                   </div>
@@ -692,11 +713,11 @@ export default function ProductosPage() {
         .value small { font-size: 0.75rem; color: #9CA3AF; margin-left: 2px; }
         .text-red { color: #EF4444; }
 
-        .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
         .secondary-btn-sm {
-            background: #F9FAFB; color: #4B5563; border: 1px solid #F3F4F6; padding: 12px; border-radius: 14px;
-            font-size: 0.8rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
-            gap: 8px; cursor: pointer; transition: all 0.3s;
+            background: #F9FAFB; color: #4B5563; border: 1px solid #F3F4F6; padding: 10px 8px; border-radius: 14px;
+            font-size: 0.76rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+            gap: 5px; cursor: pointer; transition: all 0.3s; white-space: nowrap;
         }
         .secondary-btn-sm:hover { background: #111827; color: white; border-color: #111827; }
         .secondary-btn-sm:nth-child(1):hover { background: #D47792; border-color: #D47792; }
