@@ -13,7 +13,7 @@ export default function Hero() {
       image: "/images/banner_agendas_2027.jpg",
       subtitle: "",
       link: "/productos?categoria=agendas-2027",
-      buttonText: "VER AGENDAS 2027",
+      buttonText: "VER COLECCIÓN",
     },
     {
       image: "/images/banner_hero_collage.png",
@@ -110,9 +110,10 @@ export default function Hero() {
           padding: 0 20px;
         }
 
-        /* Slide 0 (Agendas 2027): botón ubicado abajo sin tapar el texto AGENDAS 2027 */
+        /* Slide 0 (Agendas 2027): botón ubicado abajo a la izquierda de AGENDAS 2027 para no taparlo */
         .content-slide-0 {
-          top: 86%;
+          top: 87%;
+          left: 44%;
         }
 
         /* Slide 1 (Collage Papelería): botón ubicado abajo */
@@ -184,7 +185,8 @@ export default function Hero() {
           }
 
           .content-slide-0 {
-            top: 86%;
+            top: 87%;
+            left: 43%;
           }
 
           .content-slide-1 {
@@ -196,7 +198,16 @@ export default function Hero() {
           }
 
           /* Botones para celulares: bien chicos, súper nítidos y sin sombras borrosas */
-          .content-slide-0 .cta-button,
+          .content-slide-0 .cta-button {
+            padding: 3px 9px !important;
+            font-size: 0.54rem !important;
+            letter-spacing: 0.4px !important;
+            font-weight: 800 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2) !important;
+            margin: 0 !important;
+          }
+
           .content-slide-1 .cta-button,
           .content-slide-2 .cta-button {
             padding: 4px 12px !important;
