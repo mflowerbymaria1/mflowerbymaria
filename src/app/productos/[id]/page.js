@@ -451,6 +451,73 @@ export default function ProductDetailPage({ params }) {
                                         </div>
                                     </div>
                                 )}
+
+                                {(product.id === 'b42199c7-163f-45ef-92b2-6643d015059a' || (product.name?.toLowerCase().includes('agenda') && product.name?.toLowerCase().includes('personalizad'))) && (
+                                    <div style={{
+                                        marginTop: '1.5rem',
+                                        background: 'linear-gradient(135deg, #FFF0F3 0%, #FFE4E9 100%)',
+                                        border: '2px solid #F5C6D0',
+                                        borderRadius: '16px',
+                                        padding: '1.25rem 1.5rem',
+                                        boxShadow: '0 4px 15px rgba(212, 119, 146, 0.1)'
+                                    }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+                                            <span style={{ fontSize: '1.4rem' }}>🎨</span>
+                                            <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: '#D47792', fontFamily: 'var(--font-quicksand), sans-serif' }}>
+                                                ¿Cómo nos enviás tu diseño?
+                                            </h4>
+                                        </div>
+                                        <p style={{ fontSize: '0.88rem', color: '#4b5563', lineHeight: 1.6, margin: '0 0 10px 0' }}>
+                                            Realizás la compra de tu agenda personalizada en nuestra web y luego nos enviás tu diseño por mail a <a href="mailto:contacto.mflower@gmail.com?subject=Dise%C3%B1o%20para%20mi%20pedido%20-%20Agenda%20Personalizada" style={{ color: '#D47792', fontWeight: 800, textDecoration: 'underline' }}>contacto.mflower@gmail.com</a> indicando tu <strong>número de orden</strong>.
+                                        </p>
+                                        <p style={{ fontSize: '0.84rem', color: '#4b5563', lineHeight: 1.55, margin: '0 0 14px 0' }}>
+                                            <strong>Recomendación:</strong> Te sugerimos enviar la imagen en alta calidad para que la impresión quede súper nítida y con colores vibrantes.
+                                        </p>
+                                        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                                            <a 
+                                                href="mailto:contacto.mflower@gmail.com?subject=Dise%C3%B1o%20para%20mi%20pedido%20-%20Agenda%20Personalizada" 
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '8px',
+                                                    background: '#FFF',
+                                                    color: '#D47792',
+                                                    border: '1.5px solid #F5C6D0',
+                                                    padding: '9px 18px',
+                                                    borderRadius: '25px',
+                                                    fontSize: '0.85rem',
+                                                    fontWeight: 700,
+                                                    textDecoration: 'none',
+                                                    boxShadow: '0 2px 6px rgba(0,0,0,0.04)',
+                                                    transition: 'all 0.2s'
+                                                }}
+                                            >
+                                                <span>✉️ Enviar diseño por Email</span>
+                                            </a>
+                                            <a 
+                                                href="https://wa.me/541141817424?text=Hola!%20Te%20env%C3%ADo%20el%20dise%C3%B1o%20para%20mi%20Agenda%20Personalizada%20%F0%9F%8C%B8" 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    gap: '8px',
+                                                    background: '#25D366',
+                                                    color: '#fff',
+                                                    padding: '9px 18px',
+                                                    borderRadius: '25px',
+                                                    fontSize: '0.85rem',
+                                                    fontWeight: 700,
+                                                    textDecoration: 'none',
+                                                    boxShadow: '0 2px 8px rgba(37, 211, 102, 0.3)',
+                                                    transition: 'transform 0.2s'
+                                                }}
+                                            >
+                                                <span>💬 Enviar diseño por WhatsApp</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
 
                             <div className="actions-box">
