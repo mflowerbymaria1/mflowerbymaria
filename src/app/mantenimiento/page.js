@@ -7,11 +7,6 @@ export default function MantenimientoPage() {
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [password, setPassword] = useState('');
 
-  React.useEffect(() => {
-    // Si la página ya está activa, redirigir automáticamente al inicio
-    window.location.replace('/');
-  }, []);
-
   const handleAdminLogin = (e) => {
     e.preventDefault();
     if (password) {

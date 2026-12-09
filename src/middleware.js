@@ -117,7 +117,7 @@ export function middleware(request) {
 
     // 2. Maintenance Mode Logic
     // If maintenance mode is active, block everything EXCEPT /admin, /mantenimiento, and static assets for non-admins
-    const isMaintenanceMode = false;
+    const isMaintenanceMode = true;
 
     // If maintenance mode is OFF and user lands on /mantenimiento, redirect them to the home page immediately
     if (!isMaintenanceMode && pathname.startsWith('/mantenimiento')) {
