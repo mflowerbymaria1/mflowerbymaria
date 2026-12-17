@@ -67,9 +67,9 @@ export default function MarketingPage() {
     setLoading(true);
     try {
       const [cartsRes, ordersRes, productsRes] = await Promise.all([
-        supabase.from('abandoned_carts').select('*').order('last_active', { ascending: false }),
-        supabase.from('orders').select('*').order('created_at', { ascending: false }),
-        supabase.from('products').select('*')
+        supabase.from('abandoned_carts').select('id, customer_email, customer_phone, items, last_active').order('last_active', { ascending: false }).limit(100),
+        supabase.from('orders').select('id, total_amount').order('created_at', { ascending: false }).limit(500),
+        supabase.from('products').select('id, name').neq('category', 'COUPON').limit(200)
       ]);
 
       if (cartsRes.data) setAbandonedCarts(cartsRes.data);

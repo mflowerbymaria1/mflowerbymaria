@@ -38,7 +38,11 @@ export default function VentasPage() {
 
   async function fetchOrders() {
     setLoading(true);
-    const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('orders')
+      .select('id, created_at, customer_name, customer_email, customer_phone, shipping_address, shipping_method, payment_status, shipping_status, total_amount, items, notes')
+      .order('created_at', { ascending: false })
+      .limit(150);
     if (error) console.error('Error fetching orders:', error);
     else setOrders(data || []);
     setLoading(false);

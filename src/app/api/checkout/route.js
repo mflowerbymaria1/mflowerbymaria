@@ -26,7 +26,7 @@ export async function POST(request) {
         if (couponCode) {
             const { data: coupon, error: couponError } = await supabase
                 .from('products')
-                .select('*')
+                .select('id, name, price, stock, short_description')
                 .eq('category', 'COUPON')
                 .eq('name', couponCode)
                 .single();
@@ -35,10 +35,12 @@ export async function POST(request) {
                 // Check if already used
                 const { data: pastOrders } = await supabase
                     .from('orders')
-                    .select('notes')
-                    .eq('customer_email', payer.email);
+                    .select('id')
+                    .eq('customer_email', payer.email)
+                    .ilike('notes', `%CUPÓN USADO: ${coupon.name}%`)
+                    .limit(1);
                     
-                const alreadyUsed = pastOrders?.some(o => o.notes?.includes(`CUPÓN USADO: ${coupon.name}`));
+                const alreadyUsed = Boolean(pastOrders && pastOrders.length > 0);
                 if (!alreadyUsed) {
                     appliedCoupon = coupon;
                     finalNotes = finalNotes ? `${finalNotes}\n\nCUPÓN USADO: ${coupon.name}` : `CUPÓN USADO: ${coupon.name}`;

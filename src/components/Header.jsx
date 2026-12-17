@@ -8,6 +8,7 @@ import AccountModal from "./AccountModal";
 import CartDropdown from "./CartDropdown";
 import Logo from "./Logo";
 import { supabase } from "../lib/supabase";
+import { getCachedCategories } from "../lib/categoriesCache";
 import { defaultCategories } from "../data/products";
 
 export default function Header() {
@@ -61,21 +62,12 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Fetch categories from Supabase for the dropdown menu
+  // Fetch categories from shared TTL cache (avoids repeated queries across routes)
   useEffect(() => {
     async function fetchCategories() {
       try {
-        const { data, error } = await supabase
-          .from('categories')
-          .select('*')
-          .order('name', { ascending: true });
-        if (!error && data && data.length > 0) {
-          // Filter out system entries like WHOLESALE_CODE
-          const productCategories = data.filter(c => !c.name?.startsWith('WHOLESALE_CODE:'));
-          setCategories(productCategories);
-        } else {
-          setCategories(defaultCategories);
-        }
+        const productCategories = await getCachedCategories();
+        setCategories(productCategories);
       } catch (e) {
         setCategories(defaultCategories);
       }

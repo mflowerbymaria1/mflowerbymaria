@@ -12,8 +12,10 @@ export default function PerfilPage() {
     const router = useRouter();
 
     useEffect(() => {
+        let active = true;
         async function fetchProfileData() {
             const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+            if (!active) return;
             if (sessionError || !session) {
                 router.push('/');
                 return;
@@ -21,13 +23,15 @@ export default function PerfilPage() {
 
             setUser(session.user);
 
-            // Fetch orders for this email
+            // Fetch only summary columns (never shipping_label_url or items) with limit
             const { data: ordersData, error: ordersError } = await supabase
                 .from('orders')
-                .select('*')
+                .select('id, created_at, total_amount, payment_status, shipping_status')
                 .eq('customer_email', session.user.email)
-                .order('created_at', { ascending: false });
+                .order('created_at', { ascending: false })
+                .limit(50);
 
+            if (!active) return;
             if (!ordersError && ordersData) {
                 setOrders(ordersData);
             }
@@ -35,6 +39,7 @@ export default function PerfilPage() {
         }
 
         fetchProfileData();
+        return () => { active = false; };
     }, [router]);
 
     const handleLogout = async () => {

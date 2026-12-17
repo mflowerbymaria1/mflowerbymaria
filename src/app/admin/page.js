@@ -28,7 +28,7 @@ export default function DashboardPage() {
   useEffect(() => {
     async function fetchStats() {
       try {
-        const { data: salesData } = await supabase.from('orders').select('total_amount').eq('payment_status', 'approved');
+        const { data: salesData } = await supabase.from('orders').select('total_amount').eq('payment_status', 'approved').limit(1000);
         const totalSales = salesData?.reduce((acc, curr) => acc + Number(curr.total_amount), 0) || 0;
 
         const { count: pendingCount } = await supabase.from('orders').select('*', { count: 'exact', head: true }).eq('shipping_status', 'pending');
@@ -40,7 +40,11 @@ export default function DashboardPage() {
           abandonedCount = result.count || 0;
         } catch(e) {}
 
-        const { data: recentSalesData } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(8);
+        const { data: recentSalesData } = await supabase
+          .from('orders')
+          .select('id, created_at, customer_name, total_amount, payment_status')
+          .order('created_at', { ascending: false })
+          .limit(8);
 
         setStats({ monthlySales: totalSales, pendingOrders: pendingCount || 0, lowStock: lowStockCount || 0, abandonedCarts: abandonedCount });
         setRecentSales(recentSalesData || []);

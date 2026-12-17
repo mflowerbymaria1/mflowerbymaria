@@ -15,6 +15,7 @@ import {
   Copy
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { compressImageToWebP } from '@/lib/imageCompression';
 
 import { products as fallbackProducts, defaultCategories } from '@/data/products';
 
@@ -40,7 +41,12 @@ export default function ProductosPage() {
     
     try {
       // Fetch Productos
-      const { data: pData } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+      const { data: pData } = await supabase
+        .from('products')
+        .select('id, name, category, short_description, description, price, stock, low_stock_threshold, image_url, gallery, is_best_seller, created_at')
+        .neq('category', 'COUPON')
+        .order('created_at', { ascending: false })
+        .limit(200);
       if (pData && pData.length > 0) {
         const parsedProducts = pData.map(p => {
           let wp = p.wholesale_price;
@@ -71,7 +77,12 @@ export default function ProductosPage() {
       }
 
       // Fetch Categorías Reales
-      const { data: cData } = await supabase.from('categories').select('*').order('name', { ascending: true });
+      const { data: cData } = await supabase
+        .from('categories')
+        .select('id, name, slug')
+        .not('name', 'like', 'WHOLESALE_CODE:%')
+        .order('name', { ascending: true })
+        .limit(100);
       const validCategories = (cData || []).filter(c => !c.name?.startsWith('WHOLESALE_CODE:'));
       if (validCategories.length > 0) {
         setDbCategories(validCategories);
@@ -184,6 +195,17 @@ export default function ProductosPage() {
     const isNew = !editingProduct.id;
     let payload = { ...editingProduct };
 
+    // Safeguard: never store Base64 images in Postgres
+    const hasBase64Img =
+      (typeof payload.image_url === 'string' && payload.image_url.trim().startsWith('data:')) ||
+      (Array.isArray(payload.gallery) && payload.gallery.some(u => typeof u === 'string' && u.trim().startsWith('data:'))) ||
+      (typeof payload.description === 'string' && payload.description.includes('data:image'));
+    if (hasBase64Img) {
+      alert('No se permiten imágenes en Base64 en la base de datos. Subilas desde el selector de archivos.');
+      setSaving(false);
+      return;
+    }
+
     // Try direct save first
     let res = isNew 
         ? await supabase.from('products').insert([payload])
@@ -225,7 +247,7 @@ export default function ProductosPage() {
       if (!confirm('¿Estás segura de eliminar este producto?')) return;
       const { error } = await supabase.from('products').delete().eq('id', id);
       if (error) alert('Error: ' + error.message);
-      else fetchProducts(true);
+      else setProducts(prev => prev.filter(p => p.id !== id));
   };
 
   const categories = ['Todos', ...dbCategories.map(c => c.name)];
@@ -298,7 +320,7 @@ export default function ProductosPage() {
                     onClick={() => window.open(`/productos/${product.id}`, '_blank')}
                   >
                       {product.image_url ? (
-                          <img src={product.image_url} alt={product.name} />
+                          <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" />
                       ) : (
                           <div className="image-placeholder">M•F</div>
                       )}
@@ -448,37 +470,51 @@ export default function ProductosPage() {
                                   accept="image/*"
                                   multiple
                                   onChange={async (e) => {
-                                      const files = Array.from(e.target.files);
+                                      const files = Array.from(e.target.files || []);
                                       if (files.length === 0) return;
                                       
                                       setSaving(true);
-                                      let newUrls = [];
-                                      for (let file of files) {
+                                      const newUrls = [];
+                                      for (const file of files) {
+                                          let compressedFile;
+                                          try {
+                                              compressedFile = await compressImageToWebP(file);
+                                          } catch (compErr) {
+                                              alert(`No se pudo procesar "${file.name}": ${compErr.message}`);
+                                              continue;
+                                          }
+
                                           const formData = new FormData();
-                                          formData.append('file', file);
+                                          formData.append('file', compressedFile);
                                           try {
                                               const res = await fetch('/api/upload', {
                                                   method: 'POST',
                                                   body: formData
                                               });
                                               const data = await res.json();
-                                              if (res.ok) {
+                                              if (res.ok && data.url) {
                                                   newUrls.push(data.url);
                                               } else {
-                                                  alert('Error al subir: ' + data.error);
+                                                  alert('Error al subir: ' + (data.error || 'Error desconocido'));
                                               }
                                           } catch (err) {
                                               console.error('Error al subir', err);
+                                              alert('Error de conexión al subir la imagen.');
                                           }
                                       }
                                       
-                                      let updatedProduct = { ...editingProduct };
-                                      if (!updatedProduct.image_url && newUrls.length > 0) {
-                                          updatedProduct.image_url = newUrls[0];
-                                          newUrls.shift();
+                                      if (newUrls.length > 0) {
+                                          setEditingProduct(prev => {
+                                              const updated = { ...prev };
+                                              const urlsToAdd = [...newUrls];
+                                              if (!updated.image_url) {
+                                                  updated.image_url = urlsToAdd.shift();
+                                              }
+                                              updated.gallery = [...(updated.gallery || []), ...urlsToAdd];
+                                              return updated;
+                                          });
                                       }
-                                      updatedProduct.gallery = [...(updatedProduct.gallery || []), ...newUrls];
-                                      setEditingProduct(updatedProduct);
+                                      e.target.value = '';
                                       setSaving(false);
                                   }}
                                   className="styled-input-file"
@@ -511,7 +547,7 @@ export default function ProductosPage() {
                                           onDragLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
                                           onDragEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; }}
                                         >
-                                          <img src={url} alt={`Imagen ${idx}`} style={{ width: 80, height: 80, borderRadius: 8, objectFit: 'cover', pointerEvents: 'none' }} />
+                                          <img src={url} alt={`Imagen ${idx}`} loading="lazy" decoding="async" style={{ width: 80, height: 80, borderRadius: 8, objectFit: 'cover', pointerEvents: 'none' }} />
                                           {isMain ? (
                                             <div style={{ position: 'absolute', bottom: -10, left: '50%', transform: 'translateX(-50%)', background: '#D47792', color: 'white', fontSize: 10, padding: '2px 8px', borderRadius: 10, fontWeight: 'bold', whiteSpace: 'nowrap', boxShadow: '0 2px 4px rgba(212,119,146,0.2)' }}>Principal</div>
                                           ) : (

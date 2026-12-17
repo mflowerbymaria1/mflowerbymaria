@@ -33,9 +33,10 @@ export default function CuponesPage() {
     // Fetch only products that are COUPONs
     const { data, error } = await supabase
       .from('products')
-      .select('*')
+      .select('id, name, price, stock, category, short_description, description, created_at')
       .eq('category', 'COUPON')
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .limit(100);
       
     if (error) console.error("Error fetching coupons:", error);
     setCoupons(data || []);
@@ -81,7 +82,7 @@ export default function CuponesPage() {
       if (!confirm('¿Estás segura de eliminar este cupón?')) return;
       const { error } = await supabase.from('products').delete().eq('id', id);
       if (error) alert('Error: ' + error.message);
-      else fetchCoupons();
+      else setCoupons(prev => prev.filter(c => c.id !== id));
   };
 
   const filteredCoupons = coupons.filter(c => 

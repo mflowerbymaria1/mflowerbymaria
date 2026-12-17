@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isAdminRequest } from '@/lib/adminAuth';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
@@ -242,10 +243,15 @@ Para cualquier acción que quieras implementar en tu tienda (promos, textos o at
 }
 
 export async function POST(req) {
+  if (!isAdminRequest(req)) {
+    return NextResponse.json({ error: 'No autorizado.' }, { status: 401 });
+  }
+
+  let userMessage = '';
   try {
     const { message, storeData } = await req.json();
 
-    const userMessage = message || '';
+    userMessage = message || '';
     let replyText = null;
 
     // If a valid Google AI Studio key is configured in env, try calling Gemini API
@@ -291,7 +297,7 @@ Si Flor te manda un copy o texto propio para mejorar, analizalo, reescribilo en 
     return NextResponse.json({ reply: replyText });
   } catch (error) {
     console.error('API Advisor error:', error);
-    const fallback = generateSmartAdvisorResponse(message || '', {});
+    const fallback = generateSmartAdvisorResponse(userMessage || '', {});
     return NextResponse.json({ reply: fallback }, { status: 200 });
   }
 }

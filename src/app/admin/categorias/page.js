@@ -5,6 +5,7 @@ import { Tag, Plus, Trash2, Edit2, Loader2, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 import { defaultCategories } from '@/data/products';
+import { invalidateCategoriesCache } from '@/lib/categoriesCache';
 
 const ROSE = '#D47792';
 const ROSE_LIGHT = '#FFF0F3';
@@ -22,7 +23,12 @@ export default function CategoriasPage() {
   async function fetchCategories() {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('categories').select('*').order('name', { ascending: true });
+      const { data, error } = await supabase
+        .from('categories')
+        .select('id, name, slug, description')
+        .not('name', 'like', 'WHOLESALE_CODE:%')
+        .order('name', { ascending: true })
+        .limit(100);
       const valid = (data || []).filter(c => !c.name?.startsWith('WHOLESALE_CODE:'));
       if (valid.length > 0) {
         setCategories(valid);
@@ -52,7 +58,11 @@ export default function CategoriasPage() {
       ? await supabase.from('categories').insert([editingCategory])
       : await supabase.from('categories').update(editingCategory).eq('id', editingCategory.id);
     if (error) alert('Error: ' + error.message);
-    else { setIsModalOpen(false); fetchCategories(); }
+    else {
+      invalidateCategoriesCache();
+      setIsModalOpen(false);
+      fetchCategories();
+    }
     setSaving(false);
   };
 
@@ -60,7 +70,10 @@ export default function CategoriasPage() {
     if (!confirm('¿Segura? Se borrará la categoría.')) return;
     const { error } = await supabase.from('categories').delete().eq('id', id);
     if (error) alert('Error: ' + error.message);
-    else fetchCategories();
+    else {
+      invalidateCategoriesCache();
+      setCategories(prev => prev.filter(c => c.id !== id));
+    }
   };
 
   const handleNameChange = (e) => {

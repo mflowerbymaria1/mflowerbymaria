@@ -61,7 +61,7 @@ export default function ProductDetailPage({ params }) {
                 try {
                     const { data, error } = await supabase
                         .from('products')
-                        .select('*')
+                        .select('id, name, category, short_description, description, price, stock, image_url, gallery, is_best_seller')
                         .eq('id', id)
                         .maybeSingle();
 
@@ -295,6 +295,7 @@ export default function ProductDetailPage({ params }) {
                                                 src={imagesToDisplay[selectedImage]}
                                                 alt={product.name}
                                                 className="product-image"
+                                                decoding="async"
                                                 style={{ 
                                                   transformOrigin: zoomOrigin,
                                                   ...(selectedImage === 0 && (
@@ -354,7 +355,7 @@ export default function ProductDetailPage({ params }) {
                                                         setLightboxZoom(1);
                                                     }}
                                                 >
-                                                    <img src={img} alt={`${product.name} miniatura ${idx + 1}`} />
+                                                    <img src={img} alt={`${product.name} miniatura ${idx + 1}`} loading="lazy" decoding="async" />
                                                 </button>
                                             ))}
                                         </div>
@@ -648,7 +649,7 @@ export default function ProductDetailPage({ params }) {
                                     <Link key={relProd.id} href={`/productos/${relProd.id}`} style={{ textDecoration: 'none' }}>
                                         <div className="related-card">
                                             <div className="related-image-wrapper">
-                                                <img src={relProd.image_url} alt={relProd.name} className="related-image" />
+                                                <img src={relProd.image_url} alt={relProd.name} className="related-image" loading="lazy" decoding="async" />
                                             </div>
                                             <h3 className="related-card-title">{relProd.name}</h3>
                                             <p className="related-card-desc">{relProd.short_description}</p>
@@ -720,6 +721,8 @@ export default function ProductDetailPage({ params }) {
                             src={imagesToDisplay[selectedImage]} 
                             alt={product.name} 
                             className="lightbox-image"
+                            loading="lazy"
+                            decoding="async"
                             style={isColoring ? {
                                 transform: `scale(${lightboxZoom})`,
                                 transition: 'transform 0.25s ease',

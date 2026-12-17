@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const CartContext = createContext();
 
@@ -37,7 +37,7 @@ export function CartProvider({ children }) {
         localStorage.setItem('mflower_cart', JSON.stringify(cartItems));
     }, [cartItems]);
 
-    const addToCart = (product, quantity = 1) => {
+    const addToCart = useCallback((product, quantity = 1) => {
         setCartItems(prev => {
             // Sanitize incoming product price
             const priceStr = product.price != null ? String(product.price) : "0";
@@ -49,20 +49,20 @@ export function CartProvider({ children }) {
             }
             return [...prev, { ...product, price: numericPrice, quantity: quantity }];
         });
-    };
+    }, []);
 
-    const removeFromCart = (productId) => {
+    const removeFromCart = useCallback((productId) => {
         setCartItems(prev => prev.filter(item => item.id !== productId));
-    };
+    }, []);
 
-    const clearCart = () => {
-        setCartItems([]);
-    };
+    const clearCart = useCallback(() => {
+        setCartItems(prev => (prev.length === 0 ? prev : []));
+    }, []);
 
     const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
-    const openCart = () => setIsCartOpen(true);
-    const closeCart = () => setIsCartOpen(false);
+    const openCart = useCallback(() => setIsCartOpen(true), []);
+    const closeCart = useCallback(() => setIsCartOpen(false), []);
 
     return (
         <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, clearCart, cartCount, isCartOpen, setIsCartOpen, openCart, closeCart }}>

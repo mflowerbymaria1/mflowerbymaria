@@ -8,6 +8,7 @@ import { Suspense } from "react";
 
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import { getCachedCategories } from "../../lib/categoriesCache";
 import { products as fallbackProducts, defaultCategories } from "../../data/products";
 
 function ProductosContent() {
@@ -24,13 +25,18 @@ function ProductosContent() {
         async function fetchData() {
             setLoading(true);
             try {
-                const [productsRes, categoriesRes] = await Promise.all([
-                    supabase.from('products').select('*').order('created_at', { ascending: false }),
-                    supabase.from('categories').select('*')
+                const [productsRes, cachedCats] = await Promise.all([
+                    supabase
+                        .from('products')
+                        .select('id, name, category, short_description, description, price, stock, image_url, gallery, is_best_seller')
+                        .neq('category', 'COUPON')
+                        .order('created_at', { ascending: false })
+                        .limit(150),
+                    getCachedCategories()
                 ]);
                 
-                if (!categoriesRes.error && categoriesRes.data && categoriesRes.data.length > 0) {
-                    setDbCategories(categoriesRes.data.filter(c => !c.name?.startsWith('WHOLESALE_CODE:')));
+                if (cachedCats && cachedCats.length > 0) {
+                    setDbCategories(cachedCats);
                 } else {
                     setDbCategories(defaultCategories);
                 }
@@ -160,7 +166,7 @@ function ProductosContent() {
         const lowerQ = query.toLowerCase();
         return (
             p.name.toLowerCase().includes(lowerQ) ||
-            p.description.toLowerCase().includes(lowerQ) ||
+            (p.description && p.description.toLowerCase().includes(lowerQ)) ||
             (p.shortDescription && p.shortDescription.toLowerCase().includes(lowerQ))
         );
     });

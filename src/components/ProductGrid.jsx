@@ -14,8 +14,10 @@ export default function ProductGrid() {
       try {
         const { data, error } = await supabase
           .from('products')
-          .select('*')
-          .order('created_at', { ascending: false });
+          .select('id, name, category, short_description, description, price, stock, image_url, gallery, is_best_seller')
+          .neq('category', 'COUPON')
+          .order('created_at', { ascending: false })
+          .limit(150);
 
         if (!error && data && data.length > 0) {
           setProducts(data.map(p => ({

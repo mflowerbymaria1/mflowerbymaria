@@ -26,7 +26,11 @@ export default function LogisticaPage() {
 
   async function fetchOrders() {
     setLoading(true);
-    const { data, error } = await supabase.from('orders').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase
+      .from('orders')
+      .select('id, created_at, customer_name, customer_email, customer_phone, shipping_address, shipping_method, payment_status, shipping_status, tracking_number, total_amount, items')
+      .order('created_at', { ascending: false })
+      .limit(100);
     if (error) console.error('Error fetching orders:', error);
     else setOrders(data || []);
     setLoading(false);
@@ -35,7 +39,25 @@ export default function LogisticaPage() {
   async function handleUpdateStatus(orderId, newStatus) {
     const { error } = await supabase.from('orders').update({ shipping_status: newStatus }).eq('id', orderId);
     if (error) alert('Error al actualizar estado: ' + error.message);
-    else fetchOrders();
+    else setOrders(prev => prev.map(o => o.id === orderId ? { ...o, shipping_status: newStatus } : o));
+  }
+
+  async function handleOpenLabel(orderId) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('shipping_label_url')
+      .eq('id', orderId)
+      .maybeSingle();
+
+    if (error) {
+      alert('Error al obtener la etiqueta: ' + error.message);
+      return;
+    }
+    if (!data?.shipping_label_url) {
+      alert('Este pedido no tiene una etiqueta guardada aún.');
+      return;
+    }
+    openPdfLabel(data.shipping_label_url);
   }
 
   function openPdfLabel(labelUrl) {
@@ -104,22 +126,32 @@ export default function LogisticaPage() {
       if (result.success) {
         const trackingNum = result.label.trackingNumber || result.label.tracking_number || result.label.tracking || '';
         const labelUrl = result.label.label || result.label.labelUrl || result.label.label_url || '';
+
+        if (labelUrl && !labelUrl.startsWith('http://') && !labelUrl.startsWith('https://')) {
+          alert('La etiqueta generada debe guardarse como URL en Storage, no en Base64.');
+          return;
+        }
         
-        await supabase
+        const { error: updateErr } = await supabase
           .from('orders')
           .update({ 
             shipping_status: 'ready_to_pack',
             tracking_number: trackingNum,
-            shipping_label_url: labelUrl
+            shipping_label_url: labelUrl || null
           })
           .eq('id', order.id);
+
+        if (updateErr) {
+          alert('Error al guardar estado de la etiqueta: ' + updateErr.message);
+          return;
+        }
         
         if (labelUrl) {
           openPdfLabel(labelUrl);
         } else {
           alert('Etiqueta generada con éxito, pero no se encontró la URL de descarga.');
         }
-        fetchOrders();
+        setOrders(prev => prev.map(o => o.id === order.id ? { ...o, shipping_status: 'ready_to_pack', tracking_number: trackingNum } : o));
       } else {
         alert('Error al generar etiqueta: ' + (result.error || 'No especificado. Verificá los campos de dirección.'));
       }
@@ -264,9 +296,9 @@ export default function LogisticaPage() {
                       </button>
                     )}
 
-                    {order.shipping_status === 'ready_to_pack' && order.shipping_label_url && (
+                    {order.shipping_status === 'ready_to_pack' && (
                       <button
-                        onClick={() => openPdfLabel(order.shipping_label_url)}
+                        onClick={() => handleOpenLabel(order.id)}
                         style={{
                           padding: '10px 20px', background: '#E8F5E9', border: '1px solid #C8E6C9', color: '#2E7D32', borderRadius: 12,
                           fontWeight: 800, fontSize: 12, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.05em',

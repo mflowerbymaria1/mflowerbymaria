@@ -14,9 +14,10 @@ export default function ProductCarousel() {
       try {
         const { data, error } = await supabase
             .from('products')
-            .select('*')
+            .select('id, name, category, short_description, description, price, stock, image_url, gallery, is_best_seller')
             .eq('is_best_seller', true)
-            .limit(10);
+            .neq('category', 'COUPON')
+            .limit(8);
         
         if (!error && data && data.length > 0) {
             const favorites = data
@@ -80,7 +81,7 @@ export default function ProductCarousel() {
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                       </svg>
                     </button>
-                    <img src={product.image} alt={product.name} loading="lazy" />
+                    <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
                   </div>
                   <div className="product-info-aesthetic">
                     <h3 className="product-title-aesthetic">{product.name}</h3>

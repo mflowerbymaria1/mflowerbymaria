@@ -33,7 +33,7 @@ export default function CartDropdown({ isOpen, onClose }) {
             <div key={item.id} className="cart-item">
               <Link href={`/productos/${item.product_id || item.id}`} className="item-img-placeholder" onClick={onClose}>
                 {item.image ? (
-                  <img src={item.image} alt={item.name} className="cart-item-img" />
+                  <img src={item.image} alt={item.name} className="cart-item-img" loading="lazy" decoding="async" />
                 ) : (
                   <span style={{ fontSize: '10px' }}>Imagen</span>
                 )}

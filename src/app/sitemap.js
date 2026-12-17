@@ -25,10 +25,14 @@ export default async function sitemap() {
   ];
 
   try {
-    const { data: products } = await supabase.from('products').select('id, updated_at');
+    const { data: products } = await supabase
+      .from('products')
+      .select('id, created_at')
+      .neq('category', 'COUPON')
+      .limit(500);
     const productRoutes = (products || []).map((p) => ({
-      url: `${baseUrl}/producto/${p.id}`,
-      lastModified: p.updated_at ? new Date(p.updated_at) : new Date(),
+      url: `${baseUrl}/productos/${p.id}`,
+      lastModified: p.created_at ? new Date(p.created_at) : new Date(),
       changeFrequency: 'weekly',
       priority: 0.7,
     }));

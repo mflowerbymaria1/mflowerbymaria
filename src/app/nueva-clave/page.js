@@ -17,12 +17,14 @@ export default function NuevaClavePage() {
     useEffect(() => {
         // Handle the fragment in the URL if needed, though Supabase handles the session automatically
         // when the user is redirected back with access_token in the URL.
-        supabase.auth.onAuthStateChange(async (event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
             if (event === 'PASSWORD_RECOVERY') {
                 // The user is ready to type a new password
                 console.log("Ready for password recovery");
             }
         });
+
+        return () => subscription.unsubscribe();
     }, []);
 
     const handleUpdatePassword = async (e) => {

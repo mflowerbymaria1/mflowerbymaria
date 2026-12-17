@@ -79,6 +79,8 @@ export default function StationeryPromoBanner() {
                   src="/images/banner_libreria.jpg"
                   alt="Para sumar a tu carrito"
                   className="stationery-img"
+                  loading="lazy"
+                  decoding="async"
                   style={{
                     width: "100%",
                     height: "auto",

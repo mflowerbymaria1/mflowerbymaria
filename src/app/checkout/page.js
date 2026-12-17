@@ -34,7 +34,7 @@ export default function CheckoutPage() {
                 const userEmail = session.user.email;
                 const { data: orders } = await supabase
                     .from('orders')
-                    .select('*')
+                    .select('customer_name, customer_phone, shipping_address')
                     .eq('customer_email', userEmail)
                     .order('created_at', { ascending: false })
                     .limit(1);
@@ -104,7 +104,7 @@ export default function CheckoutPage() {
         setCouponLoading(true);
         const { data: coupon, error } = await supabase
             .from('products')
-            .select('*')
+            .select('id, name, price, stock, short_description')
             .eq('category', 'COUPON')
             .eq('name', couponInput.toUpperCase().trim())
             .single();
@@ -124,10 +124,12 @@ export default function CheckoutPage() {
         // Check if user already used it
         const { data: pastOrders } = await supabase
             .from('orders')
-            .select('notes')
-            .eq('customer_email', formData.email);
+            .select('id')
+            .eq('customer_email', formData.email)
+            .ilike('notes', `%CUPÓN USADO: ${coupon.name}%`)
+            .limit(1);
             
-        const alreadyUsed = pastOrders?.some(o => o.notes?.includes(`CUPÓN USADO: ${coupon.name}`));
+        const alreadyUsed = Boolean(pastOrders && pastOrders.length > 0);
         if (alreadyUsed) {
             setCouponError('Ya utilizaste este cupón en una compra anterior.');
             setCouponLoading(false);

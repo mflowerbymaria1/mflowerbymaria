@@ -13,6 +13,7 @@ export default function ProductCard({ product }) {
 
   const [isHeartBumping, setIsHeartBumping] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
   
   const [showOptionsModal, setShowOptionsModal] = useState(false);
   const [sheetType, setSheetType] = useState(product.name.toLowerCase().includes('libreta') ? 'lisas' : 'rayadas');
@@ -123,7 +124,14 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="product-card relative group cursor-pointer" onClick={goToProduct} onMouseLeave={() => setActiveImage(product.image)}>
+    <div
+      className="product-card relative group cursor-pointer"
+      onClick={goToProduct}
+      onMouseEnter={() => setHasInteracted(true)}
+      onFocus={() => setHasInteracted(true)}
+      onTouchStart={() => setHasInteracted(true)}
+      onMouseLeave={() => setActiveImage(product.image)}
+    >
       
       <div className="product-image-wrapper">
         <button
@@ -138,7 +146,9 @@ export default function ProductCard({ product }) {
         {activeImage ? (
           <img 
             src={activeImage} 
-            alt={product.name} 
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
             style={
               ((product.name.toLowerCase().includes('croissant') || product.name.toLowerCase().includes('futura')) && activeImage === product.image)
                 ? { transform: 'scale(1.3)', padding: 0, objectFit: 'contain', objectPosition: 'center' }
@@ -169,10 +179,14 @@ export default function ProductCard({ product }) {
               <div 
                 key={index} 
                 className={`card-thumbnail-item ${activeImage === imgUrl ? 'active' : ''}`}
-                onMouseEnter={() => setActiveImage(imgUrl)}
-                onClick={() => setActiveImage(imgUrl)}
+                onMouseEnter={() => { setHasInteracted(true); setActiveImage(imgUrl); }}
+                onClick={() => { setHasInteracted(true); setActiveImage(imgUrl); }}
               >
-                <img src={imgUrl} alt={`${product.name} miniatura ${index + 1}`} />
+                {hasInteracted ? (
+                  <img src={imgUrl} alt={`${product.name} miniatura ${index + 1}`} loading="lazy" decoding="async" />
+                ) : (
+                  <span className="thumb-placeholder-dot" aria-hidden="true" />
+                )}
               </div>
             ))}
           </div>
@@ -585,6 +599,13 @@ export default function ProductCard({ product }) {
           height: 100%;
           object-fit: cover;
           mix-blend-mode: multiply;
+        }
+        .thumb-placeholder-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background-color: #e8c5d0;
+          display: block;
         }
       `}</style>
     </div>

@@ -42,23 +42,22 @@ export default function MayoristaLoginPage() {
 
     try {
       const inputCode = code.trim().toUpperCase();
-      const { data, error } = await supabase.from('categories').select('*').like('name', 'WHOLESALE_CODE:%');
+      const targetSlug = 'wholesale-code-' + inputCode.toLowerCase();
+      const { data: item, error } = await supabase
+        .from('categories')
+        .select('slug, description')
+        .eq('slug', targetSlug)
+        .maybeSingle();
 
       let found = null;
-      if (!error && data) {
-        for (const item of data) {
-          const itemCode = item.slug ? item.slug.replace('wholesale-code-', '').toUpperCase() : '';
-          if (itemCode === inputCode) {
-            let extra = {};
-            try { extra = JSON.parse(item.description || '{}'); } catch(e) {}
-            found = {
-              code: itemCode,
-              name: extra.name || 'Cliente Mayorista',
-              status: extra.status || 'active'
-            };
-            break;
-          }
-        }
+      if (!error && item) {
+        let extra = {};
+        try { extra = JSON.parse(item.description || '{}'); } catch(e) {}
+        found = {
+          code: inputCode,
+          name: extra.name || 'Cliente Mayorista',
+          status: extra.status || 'active'
+        };
       }
 
       if (!found) {

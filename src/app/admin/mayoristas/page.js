@@ -23,7 +23,11 @@ export default function MayoristasAdminPage() {
   async function fetchCodes() {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from('categories').select('*').like('name', 'WHOLESALE_CODE:%');
+      const { data, error } = await supabase
+        .from('categories')
+        .select('id, name, slug, description, created_at')
+        .like('name', 'WHOLESALE_CODE:%')
+        .limit(100);
       if (!error && data && data.length > 0) {
         const parsed = data.map(item => {
           let extra = {};
@@ -83,8 +87,8 @@ export default function MayoristasAdminPage() {
 
   async function handleDeleteCode(id) {
     if (confirm('¿Estás segura de eliminar este código de acceso mayorista?')) {
-      await supabase.from('categories').delete().eq('id', id);
-      fetchCodes();
+      const { error } = await supabase.from('categories').delete().eq('id', id);
+      if (!error) setCodes(prev => prev.filter(c => c.id !== id));
     }
   }
 
@@ -92,10 +96,10 @@ export default function MayoristasAdminPage() {
     const item = codes.find(c => c.id === id);
     if (!item) return;
     const newStatus = item.status === 'active' ? 'paused' : 'active';
-    await supabase.from('categories').update({
+    const { error } = await supabase.from('categories').update({
       description: JSON.stringify({ name: item.name, status: newStatus })
     }).eq('id', id);
-    fetchCodes();
+    if (!error) setCodes(prev => prev.map(c => c.id === id ? { ...c, status: newStatus } : c));
   }
 
   function copyToClipboard(text, id) {
