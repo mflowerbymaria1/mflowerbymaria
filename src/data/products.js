@@ -12,6 +12,7 @@ export const defaultCategories = [
     { id: 'cat-libretas', name: 'Libretas A5', slug: 'libretas-a5' },
     { id: 'cat-para-sumar', name: 'Para sumar a tu carrito', slug: 'para-sumar-a-tu-carrito' },
     { id: 'cat-planners', name: 'Planners', slug: 'planners' },
+    { id: 'cat-productos-digitales', name: 'Productos digitales', slug: 'productos-digitales' },
     { id: 'cat-repuestos', name: 'Repuestos', slug: 'repuestos' },
     { id: 'cat-set-separadores', name: 'Set de separadores', slug: 'set-separadores' },
     { id: 'cat-stickers', name: 'Stickers & Varios', slug: 'stickers-varios' }
